@@ -159,7 +159,7 @@
             }                                                                                               \
         }                                                                                                   \
         if (hit == 0) { /* insertion */                                                                     \
-            if (_dp_h[j-1] - gap_ext1 == _dp_h[j]) {                                                        \
+            if (j > dp_beg[i] && _dp_h[j-1] - gap_ext1 == _dp_h[j]) {                                       \
                 cigar = abpoa_push_cigar(&n_c, &m_c, cigar, ABPOA_CINS, 1, id, j-1); j--;                   \
                 if (look_for_first_gap_at_end) look_for_first_gap_at_end = 0;                               \
                 hit = 1; ++res->n_aln_bases;                                                                \
@@ -807,8 +807,8 @@
             } else set_num = pn;                                                                                                  \
         }                                                                                                                         \
         dp_h[sn_i] = SIMDMax(dp_h[sn_i], first);                                                                                  \
-        if (sn_i == end_sn) for (i = end+1; i < (end_sn+1)*pn; ++i) _dp_h[i] = inf_min;                                           \
         SIMD_SET_F(dp_h[sn_i], log_n, set_num, PRE_MIN, PRE_MASK, SUF_MIN, GAP_E1S, SIMDMax, SIMDAdd, SIMDSub, SIMDShiftOneN);    \
+        if (sn_i == end_sn) for (i = end+1; i < (end_sn+1)*pn; ++i) _dp_h[i] = inf_min;                                           \
         first = SIMDOri(SIMDAndi(SIMDShiftRight(SIMDSub(dp_h[sn_i], GAP_E1), SIMDTotalBytes-SIMDShiftOneN), PRE_MASK[0]), SUF_MIN[0]); \
     }                                                                                                                             \
     if (abpt->align_mode == ABPOA_LOCAL_MODE) for (sn_i = 0; sn_i <= end_sn; ++sn_i) dp_h[sn_i] = SIMDMax(zero, dp_h[sn_i]);      \
